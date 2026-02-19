@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>James Bond Films — Complete Reference</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #c9a84c;
+    --gold-light: #e8c96e;
+    --gold-dark: #8a6d2a;
+    --black: #0a0a0a;
+    --dark: #111111;
+    --darker: #0d0d0d;
+    --text: #e8e0d0;
+    --text-dim: #9a9080;
+    --border: rgba(201,168,76,0.25);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'Courier Prime', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Noise texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  header {
+    text-align: center;
+    padding: 60px 40px 40px;
+    position: relative;
+    border-bottom: 1px solid var(--border);
+  }
+
+  header::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 200px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .gun-barrel {
+    width: 60px; height: 60px;
+    border: 2px solid var(--gold);
+    border-radius: 50%;
+    margin: 0 auto 20px;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+    animation: pulse 3s ease-in-out infinite;
+  }
+
+  .gun-barrel::before {
+    content: '';
+    width: 8px; height: 8px;
+    background: var(--gold);
+    border-radius: 50%;
+  }
+
+  .gun-barrel::after {
+    content: '';
+    position: absolute;
+    width: 100%; height: 100%;
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 50%;
+    animation: ripple 3s ease-in-out infinite;
+  }
+
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.7} }
+  @keyframes ripple { 0%{transform:scale(1);opacity:0.5} 100%{transform:scale(1.8);opacity:0} }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 900;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    text-transform: uppercase;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .subtitle {
+    font-size: 0.75rem;
+    letter-spacing: 0.4em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .film-count {
+    font-size: 0.7rem;
+    color: var(--gold-dark);
+    letter-spacing: 0.2em;
+  }
+
+  /* Filter bar */
+  .controls {
+    display: flex;
+    gap: 12px;
+    padding: 20px 40px;
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+    flex-wrap: wrap;
+    background: rgba(201,168,76,0.03);
+  }
+
+  .filter-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    color: var(--gold-dark);
+    text-transform: uppercase;
+  }
+
+  .filter-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    padding: 5px 14px;
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+
+  .filter-btn:hover, .filter-btn.active {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: rgba(201,168,76,0.08);
+  }
+
+  .search-box {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 5px 14px;
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.75rem;
+    width: 220px;
+    margin-left: auto;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .search-box::placeholder { color: var(--text-dim); }
+  .search-box:focus { border-color: var(--gold); }
+
+  /* Table container */
+  .table-wrapper {
+    overflow-x: auto;
+    padding: 0 0 40px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 2900px;
+  }
+
+  thead {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--black);
+  }
+
+  thead::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  th {
+    padding: 14px 16px;
+    text-align: left;
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    text-transform: uppercase;
+    font-weight: 700;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--border);
+    background: rgba(0,0,0,0.9);
+    backdrop-filter: blur(10px);
+    cursor: pointer;
+    user-select: none;
+    transition: color 0.2s;
+  }
+
+  th:hover { color: var(--gold-light); }
+
+  th .sort-indicator { margin-left: 4px; opacity: 0.4; }
+  th.sorted .sort-indicator { opacity: 1; }
+
+  td {
+    padding: 12px 16px;
+    font-size: 0.72rem;
+    border-bottom: 1px solid rgba(201,168,76,0.07);
+    vertical-align: top;
+    line-height: 1.5;
+    color: var(--text);
+    transition: background 0.15s;
+  }
+
+  tr { transition: background 0.15s; }
+  tr:hover td { background: rgba(201,168,76,0.05); }
+
+  /* Era color coding */
+  tr.connery td:first-child { border-left: 2px solid #e8c96e; }
+  tr.lazenby td:first-child { border-left: 2px solid #a8d8a8; }
+  tr.moore td:first-child { border-left: 2px solid #f4a460; }
+  tr.dalton td:first-child { border-left: 2px solid #87ceeb; }
+  tr.brosnan td:first-child { border-left: 2px solid #dda0dd; }
+  tr.craig td:first-child { border-left: 2px solid #cd853f; }
+
+  .year-cell { color: var(--gold); font-weight: 700; font-size: 0.85rem; }
+  .film-title { font-family: 'Playfair Display', serif; font-style: italic; font-size: 0.82rem; color: #fff; white-space: nowrap; }
+  .bond-name { font-weight: 700; color: var(--gold-light); white-space: nowrap; }
+  .gross { color: #7dc87d; font-variant-numeric: tabular-nums; }
+  .org { color: #c08080; font-size: 0.68rem; }
+  .locations { font-size: 0.66rem; color: var(--text-dim); max-width: 180px; }
+  .car { color: #aad4f5; font-size: 0.68rem; }
+  .watch { color: #d4b8e0; font-size: 0.68rem; }
+  .gadget { color: #98d4c0; font-size: 0.68rem; }
+  .rt-critic { font-weight: 700; font-size: 0.8rem; text-align: center; }
+  .rt-audience { font-weight: 700; font-size: 0.8rem; text-align: center; }
+  .rt-fresh { color: #e8f87a; }
+  .rt-rotten { color: #f87a7a; }
+  .rt-certified { color: #7af8b2; }
+
+  .era-legend {
+    display: flex; gap: 20px; padding: 16px 40px;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+
+  .era-item {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 0.62rem; letter-spacing: 0.2em; color: var(--text-dim);
+    text-transform: uppercase;
+  }
+
+  .era-dot {
+    width: 8px; height: 8px; border-radius: 1px;
+  }
+
+  .hidden { display: none; }
+
+  footer {
+    text-align: center;
+    padding: 30px;
+    font-size: 0.6rem;
+    color: var(--text-dim);
+    letter-spacing: 0.2em;
+    border-top: 1px solid var(--border);
+  }
+
+  @media (max-width: 768px) {
+    header { padding: 40px 20px 30px; }
+    .controls { padding: 15px 20px; }
+    .era-legend { padding: 12px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="gun-barrel"></div>
+  <div class="subtitle">Complete Filmography</div>
+  <h1>James Bond</h1>
+  <div class="film-count">25 Official Films · 1962–2021 · EON Productions</div>
+</header>
+
+<div class="era-legend">
+  <div class="era-item"><div class="era-dot" style="background:#e8c96e"></div>Sean Connery</div>
+  <div class="era-item"><div class="era-dot" style="background:#a8d8a8"></div>George Lazenby</div>
+  <div class="era-item"><div class="era-dot" style="background:#f4a460"></div>Roger Moore</div>
+  <div class="era-item"><div class="era-dot" style="background:#87ceeb"></div>Timothy Dalton</div>
+  <div class="era-item"><div class="era-dot" style="background:#dda0dd"></div>Pierce Brosnan</div>
+  <div class="era-item"><div class="era-dot" style="background:#cd853f"></div>Daniel Craig</div>
+</div>
+
+<div class="controls">
+  <span class="filter-label">Filter Era:</span>
+  <button class="filter-btn active" data-filter="all">All</button>
+  <button class="filter-btn" data-filter="connery">Connery</button>
+  <button class="filter-btn" data-filter="lazenby">Lazenby</button>
+  <button class="filter-btn" data-filter="moore">Moore</button>
+  <button class="filter-btn" data-filter="dalton">Dalton</button>
+  <button class="filter-btn" data-filter="brosnan">Brosnan</button>
+  <button class="filter-btn" data-filter="craig">Craig</button>
+  <input class="search-box" type="text" placeholder="Search films, actors, locations..." id="searchInput">
+</div>
+
+<div class="table-wrapper">
+<table id="bondTable">
+<thead>
+<tr>
+  <th data-col="0">Year <span class="sort-indicator">↕</span></th>
+  <th data-col="1">Film <span class="sort-indicator">↕</span></th>
+  <th data-col="2">Bond <span class="sort-indicator">↕</span></th>
+  <th data-col="3">Bond Girl <span class="sort-indicator">↕</span></th>
+  <th data-col="4">Bond Girl Actor <span class="sort-indicator">↕</span></th>
+  <th data-col="5">Villain <span class="sort-indicator">↕</span></th>
+  <th data-col="6">Villain Actor <span class="sort-indicator">↕</span></th>
+  <th data-col="7">Antagonistic Organization <span class="sort-indicator">↕</span></th>
+  <th data-col="8">M (Actor) <span class="sort-indicator">↕</span></th>
+  <th data-col="9">Q (Actor) <span class="sort-indicator">↕</span></th>
+  <th data-col="10">Featured Car <span class="sort-indicator">↕</span></th>
+  <th data-col="11">Theme Song <span class="sort-indicator">↕</span></th>
+  <th data-col="12">Artist <span class="sort-indicator">↕</span></th>
+  <th data-col="13">Filming Locations <span class="sort-indicator">↕</span></th>
+  <th data-col="14">Featured Watch <span class="sort-indicator">↕</span></th>
+  <th data-col="15">Featured Gadget <span class="sort-indicator">↕</span></th>
+  <th data-col="16">RT Critics Score <span class="sort-indicator">↕</span></th>
+  <th data-col="17">RT Audience Score <span class="sort-indicator">↕</span></th>
+  <th data-col="18">Worldwide Gross (USD) <span class="sort-indicator">↕</span></th>
+</tr>
+</thead>
+<tbody id="tableBody">
+</tbody>
+</table>
+</div>
+
+<footer>Data compiled for all 25 official EON Productions James Bond films · Financial figures adjusted estimates</footer>
+
+<script>
+const films = [
+  {
+    era: "connery", year: 1962,
+    title: "Dr. No",
+    bond: "Sean Connery",
+    girlName: "Honey Ryder",
+    girlActor: "Ursula Andress",
+    villain: "Dr. Julius No",
+    villainActor: "Joseph Wiseman",
+    org: "SPECTRE",
+    m: "Bernard Lee",
+    q: "Peter Burton",
+    car: "1962 Sunbeam Alpine",
+    theme: "James Bond Theme / Under the Mango Tree",
+    artist: "Monty Norman / John Barry Orchestra",
+    locations: "Jamaica, UK",
+    watch: "Rolex Submariner Ref. 6538",
+    gadget: "Geiger counter briefcase",
+    rtCritic: 98, rtAudience: 78,
+    gross: "$59,567,035"
+  },
+  {
+    era: "connery", year: 1963,
+    title: "From Russia with Love",
+    bond: "Sean Connery",
+    girlName: "Tatiana Romanova",
+    girlActor: "Daniela Bianchi",
+    villain: "Rosa Klebb / Red Grant",
+    villainActor: "Lotte Lenya / Robert Shaw",
+    org: "SPECTRE",
+    m: "Bernard Lee",
+    q: "Desmond Llewelyn",
+    car: "1963 Bentley Mark IV",
+    theme: "From Russia with Love",
+    artist: "Matt Monro",
+    locations: "UK, Turkey, Venice, Scotland",
+    watch: "Rolex Submariner Ref. 6538",
+    gadget: "Attaché case (tear gas, throwing knife, gold sovereigns)",
+    rtCritic: 96, rtAudience: 79,
+    gross: "$78,900,000"
+  },
+  {
+    era: "connery", year: 1964,
+    title: "Goldfinger",
+    bond: "Sean Connery",
+    girlName: "Pussy Galore",
+    girlActor: "Honor Blackman",
+    villain: "Auric Goldfinger",
+    villainActor: "Gert Fröbe",
+    org: "Independent / SMERSH",
+    m: "Bernard Lee",
+    q: "Desmond Llewelyn",
+    car: "Aston Martin DB5",
+    theme: "Goldfinger",
+    artist: "Shirley Bassey",
+    locations: "UK, Switzerland, USA",
+    watch: "Rolex Submariner Ref. 6538",
+    gadget: "DB5 ejector seat, revolving number plates & machine guns; homing tracker",
+    rtCritic: 99, rtAudience: 83,
+    gross: "$124,900,000"
+  },
+  {
+    era: "connery", year: 1965,
+    title: "Thunderball",
+    bond: "Sean Connery",
+    girlName: "Domino Derval",
+    girlActor: "Claudine Auger",
+    villain: "Emilio Largo",
+    villainActor: "Adolfo Celi",
+    org: "SPECTRE",
+    m: "Bernard Lee",
+    q: "Desmond Llewelyn",
+    car: "Aston Martin DB5",
+    theme: "Thunderball",
+    artist: "Tom Jones",
+    locations: "UK, Bahamas, France",
+    watch: "Breitling Top Time Ref. 2002",
+    gadget: "Jetpack; underwater rebreather (4-minute air supply)",
+    rtCritic: 85, rtAudience: 70,
+    gross: "$141,200,000"
+  },
+  {
+    era: "connery", year: 1967,
+    title: "You Only Live Twice",
+    bond: "Sean Connery",
+    girlName: "Aki / Kissy Suzuki",
+    girlActor: "Akiko Wakabayashi / Mie Hama",
+    villain: "Ernst Stavro Blofeld",
+    villainActor: "Donald Pleasence",
+    org: "SPECTRE",
+    m: "Bernard Lee",
+    q: "Desmond Llewelyn",
+    car: "Toyota 2000GT",
+    theme: "You Only Live Twice",
+    artist: "Nancy Sinatra",
+    locations: "Japan, UK",
+    watch: "Rolex Submariner Ref. 6538",
+    gadget: "Little Nellie autogyro with rockets & machine guns; safe-cracking device",
+    rtCritic: 71, rtAudience: 68,
+    gross: "$111,600,000"
+  },
+  {
+    era: "lazenby", year: 1969,
+    title: "On Her Majesty's Secret Service",
+    bond: "George Lazenby",
+    girlName: "Tracy Di Vicenzo",
+    girlActor: "Diana Rigg",
+    villain: "Ernst Stavro Blofeld",
+    villainActor: "Telly Savalas",
+    org: "SPECTRE",
+    m: "Bernard Lee",
+    q: "Desmond Llewelyn",
+    car: "Aston Martin DBS",
+    theme: "We Have All the Time in the World",
+    artist: "Louis Armstrong",
+    locations: "Portugal, Switzerland, UK",
+    watch: "Rolex Submariner Ref. 5513",
+    gadget: "Safe-cracking photocopier; radio-homing device in bobsled",
+    rtCritic: 81, rtAudience: 62,
+    gross: "$82,000,000"
+  },
+  {
+    era: "connery", year: 1971,
+    title: "Diamonds Are Forever",
+    bond: "Sean Connery",
+    girlName: "Tiffany Case",
+    girlActor: "Jill St. John",
+    villain: "Ernst Stavro Blofeld",
+    villainActor: "Charles Gray",
+    org: "SPECTRE",
+    m: "Bernard Lee",
+    q: "Desmond Llewelyn",
+    car: "Ford Mustang Mach 1",
+    theme: "Diamonds Are Forever",
+    artist: "Shirley Bassey",
+    locations: "USA, Netherlands, UK",
+    watch: "Rolex Submariner Ref. 5513",
+    gadget: "Fake fingerprints; piton gun; voice changer",
+    rtCritic: 65, rtAudience: 61,
+    gross: "$116,000,000"
+  },
+  {
+    era: "moore", year: 1973,
+    title: "Live and Let Die",
+    bond: "Roger Moore",
+    girlName: "Solitaire",
+    girlActor: "Jane Seymour",
+    villain: "Mr. Big / Dr. Kananga",
+    villainActor: "Yaphet Kotto",
+    org: "Independent",
+    m: "Bernard Lee",
+    q: "Desmond Llewelyn",
+    car: "Glastron GT-150 Speedboat",
+    theme: "Live and Let Die",
+    artist: "Paul McCartney & Wings",
+    locations: "USA, Jamaica, UK",
+    watch: "Rolex Submariner Ref. 5513 (with electromagnet)",
+    gadget: "Magnetic watch with spinning bezel (wire cutter); compressed-gas shark gun",
+    rtCritic: 65, rtAudience: 65,
+    gross: "$161,800,000"
+  },
+  {
+    era: "moore", year: 1974,
+    title: "The Man with the Golden Gun",
+    bond: "Roger Moore",
+    girlName: "Mary Goodnight",
+    girlActor: "Britt Ekland",
+    villain: "Francisco Scaramanga",
+    villainActor: "Christopher Lee",
+    org: "Independent",
+    m: "Bernard Lee",
+    q: "Desmond Llewelyn",
+    car: "AMC Hornet / Matador",
+    theme: "The Man with the Golden Gun",
+    artist: "Lulu",
+    locations: "UK, Macau, Hong Kong, Thailand",
+    watch: "Hamilton Pulsar LED Ref. P2",
+    gadget: "Solex agitator; fake third nipple; pocket-size gun components",
+    rtCritic: 46, rtAudience: 60,
+    gross: "$97,600,000"
+  },
+  {
+    era: "moore", year: 1977,
+    title: "The Spy Who Loved Me",
+    bond: "Roger Moore",
+    girlName: "Anya Amasova",
+    girlActor: "Barbara Bach",
+    villain: "Karl Stromberg",
+    villainActor: "Curd Jürgens",
+    org: "Independent",
+    m: "Bernard Lee",
+    q: "Desmond Llewelyn",
+    car: "Lotus Esprit S1",
+    theme: "Nobody Does It Better",
+    artist: "Carly Simon",
+    locations: "UK, Egypt, Sardinia, Bahamas, Scotland",
+    watch: "Seiko 0674 LC",
+    gadget: "Lotus Esprit submarine car; ski pole gun; wrist dart gun",
+    rtCritic: 78, rtAudience: 71,
+    gross: "$185,400,000"
+  },
+  {
+    era: "moore", year: 1979,
+    title: "Moonraker",
+    bond: "Roger Moore",
+    girlName: "Holly Goodhead",
+    girlActor: "Lois Chiles",
+    villain: "Hugo Drax",
+    villainActor: "Michael Lonsdale",
+    org: "Independent",
+    m: "Bernard Lee",
+    q: "Desmond Llewelyn",
+    car: "Gondola Hovercraft",
+    theme: "Moonraker",
+    artist: "Shirley Bassey",
+    locations: "USA, UK, France, Italy, Brazil",
+    watch: "Seiko G757 Sports 100",
+    gadget: "Wrist dart gun; gondola hovercraft; X-ray safe cracker",
+    rtCritic: 62, rtAudience: 58,
+    gross: "$210,300,000"
+  },
+  {
+    era: "moore", year: 1981,
+    title: "For Your Eyes Only",
+    bond: "Roger Moore",
+    girlName: "Melina Havelock",
+    girlActor: "Carole Bouquet",
+    villain: "Aristotle Kristatos",
+    villainActor: "Julian Glover",
+    org: "Independent",
+    m: "Bernard Lee",
+    q: "Desmond Llewelyn",
+    car: "Lotus Esprit Turbo",
+    theme: "For Your Eyes Only",
+    artist: "Sheena Easton",
+    locations: "UK, Greece, Italy, Spain",
+    watch: "Seiko H357 Duo-Display",
+    gadget: "Identigraph facial recognition computer; underwater mine",
+    rtCritic: 73, rtAudience: 62,
+    gross: "$195,300,000"
+  },
+  {
+    era: "moore", year: 1983,
+    title: "Octopussy",
+    bond: "Roger Moore",
+    girlName: "Octopussy",
+    girlActor: "Maud Adams",
+    villain: "General Orlov / Kamal Khan",
+    villainActor: "Steven Berkoff / Louis Jourdan",
+    org: "Independent",
+    m: "Robert Brown",
+    q: "Desmond Llewelyn",
+    car: "Alfa Romeo GTV6",
+    theme: "All Time High",
+    artist: "Rita Coolidge",
+    locations: "UK, India, Germany",
+    watch: "Seiko G757 Sports 100",
+    gadget: "Acrostar BD-5J mini-jet; pen with acid; crocodile submarine",
+    rtCritic: 43, rtAudience: 52,
+    gross: "$183,700,000"
+  },
+  {
+    era: "moore", year: 1985,
+    title: "A View to a Kill",
+    bond: "Roger Moore",
+    girlName: "Stacey Sutton",
+    girlActor: "Tanya Roberts",
+    villain: "Max Zorin",
+    villainActor: "Christopher Walken",
+    org: "Independent / KGB",
+    m: "Robert Brown",
+    q: "Desmond Llewelyn",
+    car: "Renault 11 Taxi / Fire Engine",
+    theme: "A View to a Kill",
+    artist: "Duran Duran",
+    locations: "UK, France, USA",
+    watch: "Seiko 7A38-7020",
+    gadget: "Ring camera; ID card shredder; iceberg submarine",
+    rtCritic: 36, rtAudience: 44,
+    gross: "$152,400,000"
+  },
+  {
+    era: "dalton", year: 1987,
+    title: "The Living Daylights",
+    bond: "Timothy Dalton",
+    girlName: "Kara Milovy",
+    girlActor: "Maryam d'Abo",
+    villain: "General Georgi Koskov / Brad Whitaker",
+    villainActor: "Jeroen Krabbé / Joe Don Baker",
+    org: "Independent",
+    m: "Robert Brown",
+    q: "Desmond Llewelyn",
+    car: "Aston Martin V8 Vantage",
+    theme: "The Living Daylights",
+    artist: "a-ha",
+    locations: "UK, Gibraltar, Austria, Morocco",
+    watch: "Rolex Submariner Ref. 16610",
+    gadget: "Ghetto blaster rocket launcher; key finder with explosive; aeroplane tow rope",
+    rtCritic: 75, rtAudience: 61,
+    gross: "$191,200,000"
+  },
+  {
+    era: "dalton", year: 1989,
+    title: "Licence to Kill",
+    bond: "Timothy Dalton",
+    girlName: "Pam Bouvier",
+    girlActor: "Carey Lowell",
+    villain: "Franz Sanchez",
+    villainActor: "Robert Davi",
+    org: "Independent",
+    m: "Robert Brown",
+    q: "Desmond Llewelyn",
+    car: "Kenworth W900 Tanker",
+    theme: "Licence to Kill",
+    artist: "Gladys Knight",
+    locations: "UK, Mexico, Florida USA",
+    watch: "Rolex Submariner Ref. 16610",
+    gadget: "Signature gun (palmprint activated); explosive toothpaste; camera sniper rifle",
+    rtCritic: 74, rtAudience: 56,
+    gross: "$156,200,000"
+  },
+  {
+    era: "brosnan", year: 1995,
+    title: "GoldenEye",
+    bond: "Pierce Brosnan",
+    girlName: "Natalya Simonova",
+    girlActor: "Izabella Scorupco",
+    villain: "Alec Trevelyan (006)",
+    villainActor: "Sean Bean",
+    org: "Janus / Independent",
+    m: "Judi Dench",
+    q: "Desmond Llewelyn",
+    car: "Aston Martin DB5 / BMW Z3",
+    theme: "GoldenEye",
+    artist: "Tina Turner",
+    locations: "UK, Switzerland, Russia, Puerto Rico",
+    watch: "Omega Seamaster 2541.80",
+    gadget: "Laser watch; explosive pen; BMW remote control via phone",
+    rtCritic: 82, rtAudience: 78,
+    gross: "$352,194,034"
+  },
+  {
+    era: "brosnan", year: 1997,
+    title: "Tomorrow Never Dies",
+    bond: "Pierce Brosnan",
+    girlName: "Wai Lin",
+    girlActor: "Michelle Yeoh",
+    villain: "Elliot Carver",
+    villainActor: "Jonathan Pryce",
+    org: "Independent",
+    m: "Judi Dench",
+    q: "Desmond Llewelyn",
+    car: "BMW 750iL",
+    theme: "Tomorrow Never Dies",
+    artist: "Sheryl Crow",
+    locations: "UK, Germany, Vietnam, Thailand",
+    watch: "Omega Seamaster 2531.80",
+    gadget: "BMW 750iL remote control via phone; credit card lock pick / detonator",
+    rtCritic: 57, rtAudience: 60,
+    gross: "$339,504,276"
+  },
+  {
+    era: "brosnan", year: 1999,
+    title: "The World Is Not Enough",
+    bond: "Pierce Brosnan",
+    girlName: "Elektra King / Dr. Christmas Jones",
+    girlActor: "Sophie Marceau / Denise Richards",
+    villain: "Renard / Elektra King",
+    villainActor: "Robert Carlyle / Sophie Marceau",
+    org: "Independent",
+    m: "Judi Dench",
+    q: "Desmond Llewelyn / John Cleese",
+    car: "BMW Z8",
+    theme: "The World Is Not Enough",
+    artist: "Garbage",
+    locations: "UK, Spain, Turkey, Azerbaijan, Kazakhstan",
+    watch: "Omega Seamaster 2531.80",
+    gadget: "Zip-line watch with grappling hook; inflatable avalanche protection jacket",
+    rtCritic: 51, rtAudience: 58,
+    gross: "$361,832,400"
+  },
+  {
+    era: "brosnan", year: 2002,
+    title: "Die Another Day",
+    bond: "Pierce Brosnan",
+    girlName: "Jinx Johnson",
+    girlActor: "Halle Berry",
+    villain: "Gustav Graves / Colonel Tan-Sun Moon",
+    villainActor: "Toby Stephens",
+    org: "Independent",
+    m: "Judi Dench",
+    q: "John Cleese",
+    car: "Aston Martin Vanquish",
+    theme: "Die Another Day",
+    artist: "Madonna",
+    locations: "UK, Iceland, Spain, South Korea",
+    watch: "Omega Seamaster 300M Ref. 2220.80",
+    gadget: "Aston Martin Vanquish with active camouflage (invisibility); sonic agitator watch",
+    rtCritic: 57, rtAudience: 53,
+    gross: "$431,971,116"
+  },
+  {
+    era: "craig", year: 2006,
+    title: "Casino Royale",
+    bond: "Daniel Craig",
+    girlName: "Vesper Lynd",
+    girlActor: "Eva Green",
+    villain: "Le Chiffre",
+    villainActor: "Mads Mikkelsen",
+    org: "QUANTUM / SPECTRE",
+    m: "Judi Dench",
+    q: "—",
+    car: "Aston Martin DBS V12",
+    theme: "You Know My Name",
+    artist: "Chris Cornell",
+    locations: "UK, Czech Republic, Montenegro, Bahamas, Italy",
+    watch: "Omega Seamaster Planet Ocean 600M",
+    gadget: "Defibrillator in car; earpiece communicator; poison antidote syringe",
+    rtCritic: 95, rtAudience: 87,
+    gross: "$594,239,066"
+  },
+  {
+    era: "craig", year: 2008,
+    title: "Quantum of Solace",
+    bond: "Daniel Craig",
+    girlName: "Camille Montes",
+    girlActor: "Olga Kurylenko",
+    villain: "Dominic Greene",
+    villainActor: "Mathieu Amalric",
+    org: "QUANTUM",
+    m: "Judi Dench",
+    q: "—",
+    car: "Aston Martin DBS V12",
+    theme: "Another Way to Die",
+    artist: "Jack White & Alicia Keys",
+    locations: "UK, Italy, Bolivia, Chile, Panama, Austria",
+    watch: "Omega Seamaster Planet Ocean 600M",
+    gadget: "Multi-touch surveillance table (MI6 ops room); earpiece communicator",
+    rtCritic: 64, rtAudience: 62,
+    gross: "$591,692,078"
+  },
+  {
+    era: "craig", year: 2012,
+    title: "Skyfall",
+    bond: "Daniel Craig",
+    girlName: "Sévérine",
+    girlActor: "Bérénice Marlohe",
+    villain: "Raoul Silva",
+    villainActor: "Javier Bardem",
+    org: "Independent",
+    m: "Judi Dench / Ralph Fiennes",
+    q: "Ben Whishaw",
+    car: "Aston Martin DB5",
+    theme: "Skyfall",
+    artist: "Adele",
+    locations: "UK, Turkey, China, Scotland",
+    watch: "Omega Seamaster Aqua Terra 150M",
+    gadget: "Walther PPK with palmprint scanner; radio transmitter in molar tooth",
+    rtCritic: 92, rtAudience: 88,
+    gross: "$1,108,561,013"
+  },
+  {
+    era: "craig", year: 2015,
+    title: "Spectre",
+    bond: "Daniel Craig",
+    girlName: "Madeleine Swann",
+    girlActor: "Léa Seydoux",
+    villain: "Ernst Stavro Blofeld",
+    villainActor: "Christoph Waltz",
+    org: "SPECTRE",
+    m: "Ralph Fiennes",
+    q: "Ben Whishaw",
+    car: "Aston Martin DB10",
+    theme: "Writing's on the Wall",
+    artist: "Sam Smith",
+    locations: "UK, Italy, Morocco, Austria, Mexico",
+    watch: "Omega Seamaster 300 Spectre Limited Edition",
+    gadget: "Exploding watch; DB10 with flamethrower & ejector seat; smart blood nanotrackers",
+    rtCritic: 63, rtAudience: 57,
+    gross: "$880,674,609"
+  },
+  {
+    era: "craig", year: 2021,
+    title: "No Time to Die",
+    bond: "Daniel Craig",
+    girlName: "Madeleine Swann / Nomi",
+    girlActor: "Léa Seydoux / Lashana Lynch",
+    villain: "Safin",
+    villainActor: "Rami Malek",
+    org: "SPECTRE / Independent",
+    m: "Ralph Fiennes",
+    q: "Ben Whishaw",
+    car: "Aston Martin DB5 / V8 / DBS Superleggera",
+    theme: "No Time to Die",
+    artist: "Billie Eilish",
+    locations: "UK, Italy, Jamaica, Norway",
+    watch: "Omega Seamaster Diver 300M 'No Time to Die'",
+    gadget: "EMP-shielded watch; Heracles nanobots (biologically targeted weapon)",
+    rtCritic: 83, rtAudience: 78,
+    gross: "$774,153,007"
+  }
+];
+
+let currentFilter = 'all';
+let currentSearch = '';
+let sortCol = -1;
+let sortDir = 1;
+
+// Map column index to film object key
+const colKeys = [
+  'year',       // 0
+  'title',      // 1
+  'bond',       // 2
+  'girlName',   // 3
+  'girlActor',  // 4
+  'villain',    // 5
+  'villainActor', // 6
+  'org',        // 7
+  'm',          // 8
+  'q',          // 9
+  'car',        // 10
+  'theme',      // 11
+  'artist',     // 12
+  'locations',  // 13
+  'watch',      // 14
+  'gadget',     // 15
+  'rtCritic',   // 16
+  'rtAudience', // 17
+  'gross'       // 18
+];
+
+function parseGross(str) {
+  return parseFloat(str.replace(/[$,]/g, '')) || 0;
+}
+
+function getVal(film, key) {
+  const v = film[key];
+  if (key === 'gross') return parseGross(v);
+  if (typeof v === 'number') return v;
+  return (v || '').toString().toLowerCase();
+}
+
+function getSorted(data) {
+  if (sortCol < 0) return data;
+  const key = colKeys[sortCol];
+  return [...data].sort((a, b) => {
+    const va = getVal(a, key);
+    const vb = getVal(b, key);
+    if (va < vb) return -1 * sortDir;
+    if (va > vb) return 1 * sortDir;
+    return 0;
+  });
+}
+
+function getFiltered() {
+  return films.filter(f => {
+    const eraOk = currentFilter === 'all' || f.era === currentFilter;
+    const searchOk = !currentSearch || Object.values(f).some(v => v.toString().toLowerCase().includes(currentSearch));
+    return eraOk && searchOk;
+  });
+}
+
+function renderTable(data) {
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = '';
+  getSorted(data).forEach(f => {
+    const tr = document.createElement('tr');
+    tr.className = f.era;
+    tr.innerHTML = `
+      <td class="year-cell">${f.year}</td>
+      <td class="film-title">${f.title}</td>
+      <td class="bond-name">${f.bond}</td>
+      <td>${f.girlName}</td>
+      <td>${f.girlActor}</td>
+      <td>${f.villain}</td>
+      <td>${f.villainActor}</td>
+      <td class="org">${f.org}</td>
+      <td>${f.m}</td>
+      <td>${f.q}</td>
+      <td class="car">${f.car}</td>
+      <td class="theme">${f.theme}</td>
+      <td>${f.artist}</td>
+      <td class="locations">${f.locations}</td>
+      <td class="watch">${f.watch}</td>
+      <td class="gadget">${f.gadget || '—'}</td>
+      <td class="rt-critic ${f.rtCritic >= 80 ? 'rt-certified' : f.rtCritic >= 60 ? 'rt-fresh' : 'rt-rotten'}">${f.rtCritic}%</td>
+      <td class="rt-audience ${f.rtAudience >= 70 ? 'rt-certified' : f.rtAudience >= 55 ? 'rt-fresh' : 'rt-rotten'}">${f.rtAudience}%</td>
+      <td class="gross">${f.gross}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function updateSortHeaders() {
+  document.querySelectorAll('th[data-col]').forEach(th => {
+    const col = parseInt(th.dataset.col);
+    const ind = th.querySelector('.sort-indicator');
+    if (!ind) return;
+    th.classList.remove('sorted');
+    if (col === sortCol) {
+      th.classList.add('sorted');
+      ind.textContent = sortDir === 1 ? '↑' : '↓';
+    } else {
+      ind.textContent = '↕';
+    }
+  });
+}
+
+document.querySelectorAll('th[data-col]').forEach(th => {
+  th.style.cursor = 'pointer';
+  th.addEventListener('click', () => {
+    const col = parseInt(th.dataset.col);
+    if (sortCol === col) {
+      sortDir *= -1;
+    } else {
+      sortCol = col;
+      sortDir = 1;
+    }
+    updateSortHeaders();
+    renderTable(getFiltered());
+  });
+});
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelector('.filter-btn.active').classList.remove('active');
+    btn.classList.add('active');
+    currentFilter = btn.dataset.filter;
+    renderTable(getFiltered());
+  });
+});
+
+document.getElementById('searchInput').addEventListener('input', e => {
+  currentSearch = e.target.value.toLowerCase();
+  renderTable(getFiltered());
+});
+
+renderTable(films);
+</script>
+</body>
+</html>
